@@ -34,7 +34,7 @@ public class EditorTexto extends javax.swing.JFrame {
     private void asignarListenerCambios() {
         this.txt_area.getDocument().addDocumentListener(new DocumentListener() {
             public void chagedUpdate(DocumentEvent e) {
-//                procesarCambio();
+                procesarCambio();
             }
 
             @Override
