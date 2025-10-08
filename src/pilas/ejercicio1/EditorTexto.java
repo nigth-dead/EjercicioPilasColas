@@ -17,6 +17,10 @@ public class EditorTexto extends javax.swing.JFrame {
     private Stack<String> piladeshacer;
     private boolean botondeshacer;
     
+    
+    private Stack<String> pilarehacer;
+    private boolean botonrehacer;
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EditorTexto.class.getName());
 
     /**
@@ -29,11 +33,15 @@ public class EditorTexto extends javax.swing.JFrame {
         this.btn_deshacer.setEnabled(false);
         this.botondeshacer = false;
         asignarListenerCambios();
+        this.pilarehacer = new Stack<String>();
+        this.btn_rehacer.setEnabled(false);
+        this.botonrehacer = false;
     }
     
+    
     private void asignarListenerCambios() {
-        this.txt_area.getDocument().addDocumentListener(new DocumentListener() {
-            public void chagedUpdate(DocumentEvent e) {
+        this.txt_area.getDocument().addDocumentListener(new DocumentListener(){
+            public void changedUpdate(DocumentEvent e) {
                 procesarCambio();
             }
 
@@ -48,6 +56,24 @@ public class EditorTexto extends javax.swing.JFrame {
             }
         });
     }
+    
+    private void procesarCambio() {
+        if(!this.botondeshacer && !this.botonrehacer) {
+            this.piladeshacer.push(this.txt_area.getText());
+            this.btn_deshacer.setEnabled(true);
+            System.out.println("Almacenar en pila: " + this.txt_area.getText());
+        }
+        this.botondeshacer = false;
+        this.botonrehacer = false;
+    }
+    
+    private void actualizarBotonRehacer() {
+        if(this.pilarehacer.isEmpty()){
+            this.btn_rehacer.setEnabled(false);
+        } else {
+            this.btn_rehacer.setEnabled(true);
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -60,6 +86,7 @@ public class EditorTexto extends javax.swing.JFrame {
 
         jToolBar1 = new javax.swing.JToolBar();
         btn_deshacer = new javax.swing.JButton();
+        btn_rehacer = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         txt_area = new javax.swing.JTextArea();
 
@@ -68,6 +95,7 @@ public class EditorTexto extends javax.swing.JFrame {
         jToolBar1.setRollover(true);
 
         btn_deshacer.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pilas/img/deshacer.png"))); // NOI18N
+        btn_deshacer.setText("Deshacer");
         btn_deshacer.setToolTipText("Deshacer");
         btn_deshacer.setFocusable(false);
         btn_deshacer.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -78,6 +106,19 @@ public class EditorTexto extends javax.swing.JFrame {
             }
         });
         jToolBar1.add(btn_deshacer);
+
+        btn_rehacer.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pilas/img/rehacer.png"))); // NOI18N
+        btn_rehacer.setText("Rehacer");
+        btn_rehacer.setToolTipText("Rehacer");
+        btn_rehacer.setFocusable(false);
+        btn_rehacer.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btn_rehacer.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btn_rehacer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_rehacerActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(btn_rehacer);
 
         getContentPane().add(jToolBar1, java.awt.BorderLayout.NORTH);
 
@@ -92,7 +133,45 @@ public class EditorTexto extends javax.swing.JFrame {
 
     private void btn_deshacerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_deshacerActionPerformed
         // TODO add your handling code here:
+        if(!this.piladeshacer.isEmpty()) {
+            //Descartamos el ultimo cambio
+            String cambiodescartado = this.piladeshacer.pop();
+            this.pilarehacer.push(cambiodescartado);
+            actualizarBotonRehacer();
+            
+            //Obtenemos el penultimo cambio para sustituirlo
+            if(!this.piladeshacer.isEmpty()) {
+                String penultimo = this.piladeshacer.pop();
+                System.out.println("Penultimo: " + penultimo);
+                if(this.piladeshacer.isEmpty()) {
+                    this.btn_deshacer.setEnabled(false);
+                }
+                this.botondeshacer = true;
+                this.txt_area.setText(penultimo);
+            } else {
+                    this.botondeshacer = true;
+                    this.txt_area.setText("");
+                    this.btn_deshacer.setEnabled(false);
+            }
+        } else {
+            this.btn_deshacer.setEnabled(false);
+        }
     }//GEN-LAST:event_btn_deshacerActionPerformed
+
+    private void btn_rehacerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_rehacerActionPerformed
+        // TODO add your handling code here:
+        if(!this.pilarehacer.isEmpty()){
+            String ultimocambio = this.pilarehacer.pop();
+            System.out.println("ultimo cambio: " + ultimocambio);
+            if(this.pilarehacer.isEmpty()) {
+                this.btn_rehacer.setEnabled(false);
+            }
+            this.botonrehacer = true;
+            this.txt_area.setText(ultimocambio);
+        } else {
+            this.btn_rehacer.setEnabled(false);
+        }
+    }//GEN-LAST:event_btn_rehacerActionPerformed
 
     /**
      * @param args the command line arguments
@@ -121,6 +200,7 @@ public class EditorTexto extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btn_deshacer;
+    private javax.swing.JButton btn_rehacer;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JToolBar jToolBar1;
     private javax.swing.JTextArea txt_area;
